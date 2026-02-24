@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path
+from fastapi import FastAPI, HTTPException, Path
 import json
 app=FastAPI()
 
@@ -25,7 +25,8 @@ def get_patient(patient_id:str):
     if patient_id in data:
             return data[patient_id]
         
-    return {"message":"Patient not found"}
+    raise HTTPException(status_code=404,
+                        detail=f"patient with id {patient_id} not found")
 
 
     
