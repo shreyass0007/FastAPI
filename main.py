@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Path
+from fastapi import FastAPI, HTTPException,Query, Path
 import json
 app=FastAPI()
 
@@ -27,6 +27,27 @@ def get_patient(patient_id:str):
         
     raise HTTPException(status_code=404,
                         detail=f"patient with id {patient_id} not found")
+
+@app.get('/sort')
+def sort_patients(sort_by:str=Query(...,description='Sort on the basis of height, weight or bmi'),order:str=Query('asc',description='Sort ORder can be either asc or desc')):
+     valid_Fields=['height','weight','bmi']
+     if sort_by not in valid_Fields:
+          raise HTTPException(status_code=400,
+                              detail=f"Invalid sort_by value. Must be one of {valid_Fields}")
+     if order not in ['asc','desc']:
+          raise HTTPException(status_code=400,
+                              detail=f"Invalid order value. Must be either 'asc' or 'desc'")
+     sort_order=True if order=='desc' else False
+     data=load_data()
+     sorted_data=sorted(data.values(),key=lambda x:x.get(sort_by,0),reverse=sort_order)
+
+     return sorted_data
+     
+    
+     
+
+      
+     
 
 
     
